@@ -89,6 +89,7 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
     private const double SlowScanLogCooldownSeconds = 30.0;
     private const double KeymapRefreshIntervalSeconds = 5.0;
     private const double HotbarMapRefreshIntervalSeconds = 2.0;
+    private const double AutoCastMinIntervalSeconds = 0.6;
     private const int MaxErrorCooldownEntries = 64;
     private const int MaxMetadataCacheEntries = 2048;
     private const int MaxItemMetaCacheEntries = 256;
@@ -291,6 +292,7 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
     private long _postCastProbeSeq;
     private (int Bar1, int Slot1, uint ActionDid) _lastProbeKey;
     private double _lastProbeScheduledAt = double.NegativeInfinity;
+    private double _lastAutoCastAttemptAt = double.NegativeInfinity;
     private int _hotbarMapDirty;
     private int _ownedMetamagicMaskBits;
     private int _ownedMetamagicsHydrated;
@@ -980,7 +982,7 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
                 string raidPart = s.RaidHudEnabled
                     ? string.Create(CultureInfo.InvariantCulture, $"ON ({s.RaidHudScale:0.00}x, {SettingsInput.RaidHudOpacityToPercent(s.RaidHudOpacity)}%)")
                     : "OFF";
-                PrintChat($"Plugin={(s.PluginEnabled ? "ON" : "OFF")} | Mode={s.Mode} | HP<={s.HpThresholdPercent}% | DeathHP={deathHpPart} | Range={rangePart} | Scan={scanPart} | Theme={UiThemePalette.For(s.Theme).Key} | Banner={(s.HudEnabled ? "ON" : "OFF")} | RaidHUD={raidPart} | {GetRaidKeymapSummary()}{mutedPart}");
+                PrintChat($"Plugin={(s.PluginEnabled ? "ON" : "OFF")} | Mode={s.Mode} | HP<={s.HpThresholdPercent}% | DeathHP={deathHpPart} | Range={rangePart} | Scan={scanPart} | Theme={UiThemePalette.For(s.Theme).Key} | Banner={(s.HudEnabled ? "ON" : "OFF")} | RaidHUD={raidPart} | AutoCast={(s.AutoCastEnabled ? "ON" : "OFF")} | {GetRaidKeymapSummary()}{mutedPart}");
                 break;
             }
 
@@ -1342,6 +1344,20 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
             updated.RaidHudEnabled = enabled;
             updated.RaidHudDefaultSchemaVersion = Settings.CurrentRaidHudDefaultSchemaVersion;
             CommitSettingsLocked(updated);
+        }
+    }
+
+    public void SetAutoCastEnabled(bool enabled)
+    {
+        lock (_gate)
+        {
+            if (_disposed || _settings.AutoCastEnabled == enabled)
+                return;
+            var updated = _settings.Copy();
+            updated.AutoCastEnabled = enabled;
+            CommitSettingsLocked(updated);
+            if (!enabled)
+                _lastAutoCastAttemptAt = double.NegativeInfinity;
         }
     }
 
@@ -3785,6 +3801,35 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
         return ok;
     }
 
+    // Auto-Cast toggle beside the Quick-Cast button: fire the same targetless rotation when the
+    // triage state reports an actionable ally needing a heal or raise. Throttled and silent on
+    // failure so repeated scans never spam the client or chat.
+    private void EvaluateAutoCastLocked(AlertBannerView view, double now)
+    {
+        if (!_settings.AutoCastEnabled || !_settings.PluginEnabled || _settings.Mode == TrackingMode.Off)
+        {
+            _lastAutoCastAttemptAt = double.NegativeInfinity;
+            return;
+        }
+
+        if (view.Severity is not (BannerSeverity.LowHp or BannerSeverity.CriticalDown)
+            || view.AlertPlayerId is not { } alertId
+            || (now - _lastAutoCastAttemptAt) < AutoCastMinIntervalSeconds)
+        {
+            return;
+        }
+
+        WatchedMemberSnapshot? target = _members.FirstOrDefault(m => m.Id == alertId);
+        if (target is null || target.Id == 0 || target.Id == ulong.MaxValue
+            || DescribeSkipReasonLocked(target, now) is not null)
+        {
+            return;
+        }
+
+        _lastAutoCastAttemptAt = now;
+        QuickCastOnMemberLocked(target, now, out _, out _);
+    }
+
     private string? DescribeSkipReasonLocked(WatchedMemberSnapshot member, double now)
     {
         if (!member.Connected)
@@ -4848,6 +4893,7 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
                 RecordScanTelemetryLocked(world, applyNow);
                 CheckReflexSelfCastLocked();
                 EvaluateLocked(applyNow);
+                EvaluateAutoCastLocked(Volatile.Read(ref _view), applyNow);
             }
         }
         catch (Exception e)

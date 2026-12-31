@@ -2595,6 +2595,57 @@ internal static class Program
             }
             Console.WriteLine("PASS Scenario P: 12-prop Wave 2 Heal Amp hydration, Pos 2.55x (+155 amp) / Neg 0x fleshy tooltip, Modern Undead 0.75x/2.2x, 0-amp Weenie default, & 0x79000054 trap defense");
 
+            // Scenario Q: Auto-Cast toggle beside Quick-Cast -> automatic targetless cast only when an ally needs healing.
+            object qSettings = getSettingsMethod.Invoke(engine, null)!;
+            object qAllyHealEntry = Activator.CreateInstance(scrollQcEntryType, 8, 4, 0u, "Heal", 0.0, true)!;
+            Array qHealArr = Array.CreateInstance(scrollQcEntryType, 1);
+            qHealArr.SetValue(qAllyHealEntry, 0);
+            qSettings.GetType().GetProperty("QuickHealPriority")!.SetValue(qSettings, qHealArr);
+            qSettings.GetType().GetProperty("AutoCastEnabled")!.SetValue(qSettings, false);
+            saveSettingsMethod.Invoke(engine, new[] { qSettings });
+            mock.Self.HitPoints = 300;
+            mock.Self.MaxHitPoints = 300;
+            nInjured.HitPoints = 300;
+            nInjured.MaxHitPoints = 300;
+            mock.SetPartyMembers([nInjured]);
+            mock.InvokeHotbarCalls.Clear();
+            await (Task)tickOnce.Invoke(engine, null)!;
+            if (mock.InvokeHotbarCalls.Count != 0)
+                throw new Exception($"Scenario Q: Auto-Cast OFF with healthy ally must not cast, got {mock.InvokeHotbarCalls.Count}");
+
+            nInjured.HitPoints = 60;
+            await (Task)tickOnce.Invoke(engine, null)!;
+            if (mock.InvokeHotbarCalls.Count != 0)
+                throw new Exception($"Scenario Q: Auto-Cast OFF with injured ally must not cast, got {mock.InvokeHotbarCalls.Count}");
+
+            engineType.GetMethod("SetAutoCastEnabled")!.Invoke(engine, new object[] { true });
+            object qEnabledSettings = getSettingsMethod.Invoke(engine, null)!;
+            if (!(bool)qEnabledSettings.GetType().GetProperty("AutoCastEnabled")!.GetValue(qEnabledSettings)!)
+                throw new Exception("Scenario Q: SetAutoCastEnabled(true) did not persist AutoCastEnabled=true");
+            mock.InvokeHotbarCalls.Clear();
+            await (Task)tickOnce.Invoke(engine, null)!;
+            if (mock.InvokeHotbarCalls.Count != 1 || mock.InvokeHotbarCalls[0] != (7u, 3u, nInjured.Id))
+                throw new Exception($"Scenario Q: Auto-Cast ON with injured ally should cast B8S4 targetless on ally, got {mock.InvokeHotbarCalls.Count} calls");
+
+            // Throttle: back-to-back scans must not fire duplicate casts.
+            await (Task)tickOnce.Invoke(engine, null)!;
+            if (mock.InvokeHotbarCalls.Count != 1)
+                throw new Exception($"Scenario Q: Auto-Cast throttle failed, got {mock.InvokeHotbarCalls.Count} calls across two back-to-back ticks");
+
+            await mock.InvokeChatCommandAsync("hh", "status");
+            if (!mock.PrintedChatLines.Any(line => line.Contains("AutoCast=ON", StringComparison.Ordinal)))
+                throw new Exception("Scenario Q: /hh status did not report AutoCast=ON");
+
+            engineType.GetMethod("SetAutoCastEnabled")!.Invoke(engine, new object[] { false });
+            nInjured.HitPoints = 300;
+            await (Task)tickOnce.Invoke(engine, null)!;
+            nInjured.HitPoints = 60;
+            mock.InvokeHotbarCalls.Clear();
+            await (Task)tickOnce.Invoke(engine, null)!;
+            if (mock.InvokeHotbarCalls.Count != 0)
+                throw new Exception($"Scenario Q: Auto-Cast OFF after re-injury must not cast, got {mock.InvokeHotbarCalls.Count}");
+            Console.WriteLine("PASS Scenario Q: Auto-Cast toggle triggers throttled targetless Quick-Cast only for alerting allies, /hh status, and OFF suppression");
+
             // Scenario J: Logout reloads shared healers-helper.json (preventing character-profile contamination),
             //             then re-login + immediate debounced save flush on Dispose()!
             await mock.InvokeChatCommandAsync("hh", "hp 73");

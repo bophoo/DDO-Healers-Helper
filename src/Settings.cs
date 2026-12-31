@@ -85,6 +85,7 @@ internal sealed class Settings
     public int QuickRaiseSpellDid { get; set; } = 0;
     public QuickCastEntry[] QuickHealPriority { get; set; } = Array.Empty<QuickCastEntry>();
     public QuickCastEntry[] QuickRaisePriority { get; set; } = Array.Empty<QuickCastEntry>();
+    public bool AutoCastEnabled { get; set; } = false;
 
     // Clutch save tuning
     public double SaveWindowSeconds { get; set; } = 5.0;
@@ -172,6 +173,7 @@ internal sealed class Settings
             QuickRaiseSpellDid = QuickRaiseSpellDid,
             QuickHealPriority = CloneQuickCastEntries(QuickHealPriority),
             QuickRaisePriority = CloneQuickCastEntries(QuickRaisePriority),
+            AutoCastEnabled = AutoCastEnabled,
             SaveWindowSeconds = SaveWindowSeconds,
             SelfCastWindowSeconds = SelfCastWindowSeconds,
             MinHealDelta = MinHealDelta,

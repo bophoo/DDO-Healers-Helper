@@ -1242,6 +1242,8 @@ internal sealed class Dh5HealersHelperUi : IDisposable
                 ImGui.SameLine(0f, 14f);
                 ImGui.TextColored(live.RaidHudEnabled ? EmeraldHealthy : TextMuted, live.RaidHudEnabled ? "Raid HUD: ON" : "Raid HUD: OFF");
                 ImGui.SameLine(0f, 14f);
+                ImGui.TextColored(live.AutoCastEnabled ? EmeraldHealthy : TextMuted, live.AutoCastEnabled ? "Auto-Cast: ON" : "Auto-Cast: OFF");
+                ImGui.SameLine(0f, 14f);
                 ImGui.TextColored(SovereignGold, $"Saved: {saved} ({rank})");
                 ImGui.SameLine(0f, 14f);
                 double scanMs = _engine.LastScanDurationMs;
@@ -1285,6 +1287,22 @@ internal sealed class Dh5HealersHelperUi : IDisposable
                 {
                     _engine.QuickCastCriticalNow(out string res);
                     _settingsStatus = res;
+                }
+                SameLineWrapIfNeeded("Auto-Cast");
+                bool autoCast = live.AutoCastEnabled;
+                if (ImGui.Checkbox("Auto-Cast", ref autoCast))
+                {
+                    _engine.SetAutoCastEnabled(autoCast);
+                    _draft.AutoCastEnabled = autoCast;
+                    _settingsStatus = autoCast
+                        ? "Auto-Cast ON: automatically Quick-Cast when an ally needs healing or raising."
+                        : "Auto-Cast OFF.";
+                }
+                if (ImGui.IsItemHovered())
+                {
+                    ImGui.SetTooltip(
+                        "Automatically trigger Quick-Cast when an alerting ally needs healing or raising.\n" +
+                        "Targetless — never drops your Boss/Tank target; respects cooldowns, range, and raise lockout.");
                 }
 
                 if (ImGui.Button("Preview Banner", CalcButtonSize("Preview Banner"))) _previewStart = now;
