@@ -1,6 +1,6 @@
 # Automatic GitHub builds and releases
 
-Repository: [**`Hagaygur/DDO-Healers-Helper`**](https://github.com/Hagaygur/DDO-Healers-Helper) (for **DDO Healer's Helper**).
+Repository: [**`bophoo/DDO-Healers-Helper`**](https://github.com/bophoo/DDO-Healers-Helper) (community **Healer** fork of DDO Healer's Helper).
 
 Developer entry points: [HealersHelper.sln](HealersHelper.sln), [human/agent documentation map](docs/README.md), and [AGENTS.md](AGENTS.md). Source release archives include all five solution projects (`src/`, `src-dh5/`, `tests/`, `tests/WindowsSmoke/`, `tests/Dh5Smoke/`) and editor configurations.
 
@@ -8,8 +8,8 @@ Toolchain: .NET 10 SDK builds both the DH 4 `.NET 8 Windows` target (`VoK.Sdk 4.
 
 ## Set up once
 
-1. Push this repository to `Hagaygur/DDO-Healers-Helper` including `.github/workflows/build.yml` and the public community entitlement pair (`ci/Healers Helper.entitlement`, `ci/Healers Helper.entitlement.sig`).
-2. Add the repository Actions secret **`DH_AUTHOR_KEY_B64`** containing the base64-encoded PKCS#8 author private key matching `authorKeyFingerprint` in `ci/Healers Helper.entitlement` (never commit `*.key` or `*.pfx` files).
+1. Push this repository to `bophoo/DDO-Healers-Helper` including `.github/workflows/build.yml` and the public community entitlement pair (`ci/Healer.entitlement`, `ci/Healer.entitlement.sig`).
+2. Add the repository Actions secret **`DH_AUTHOR_KEY_B64`** containing the base64-encoded PKCS#8 author private key matching `authorKeyFingerprint` in `ci/Healer.entitlement` (never commit `*.key` or `*.pfx` files).
 3. Open **Actions -> Build, test and release** on GitHub. Successful default-branch runs publish tagged releases under **Releases**.
 
 ## Triggers and outputs
@@ -21,7 +21,7 @@ The comparison covers the entire unreleased range (`base..HEAD`), not just the l
 Release assets:
 
 - `HealersHelper-X.Y.Z-dh4-plugin.zip`: DH 4 runtime-only archive containing strictly `VoK.HealersHelper.dll`, `VoK.HealersHelper.deps.json`, and `VoK.HealersHelper.metadata` under `plugins/HealersHelper/`, DLL first.
-- `HealersHelper-X.Y.Z-dh5-plugin.zip`: DH 5 Beta archive-root bundle containing the exact 8 signed files (`Healers Helper.entitlement`, `Healers Helper.entitlement.sig`, `Healers Helper.manifest`, `Healers Helper.manifest.sig`, `Healers Helper.pem`, `VoK.HealersHelper.deps.json`, `VoK.HealersHelper.dll`, `plugin.metadata`).
+- `HealersHelper-X.Y.Z-dh5-plugin.zip`: DH 5 Beta archive-root bundle containing the exact 8 signed files (`Healer.entitlement`, `Healer.entitlement.sig`, `Healer.manifest`, `Healer.manifest.sig`, `Healer.pem`, `VoK.HealersHelper.deps.json`, `VoK.HealersHelper.dll`, `plugin.metadata`).
 - `HealersHelper-X.Y.Z-source.zip`: source, workflow, tests, CI scripts, and documentation, entirely separate (never containing `*.key`, `*.pfx`, or downloaded SDK binaries).
 - `contracts.json`: observed behavior used for the next comparison.
 - `version.json`: chosen version, reason, baseline tag, and source commit.
@@ -47,7 +47,7 @@ Conventional commits touching `src/**/*.cs` or `src-dh5/**/*.cs` can raise (neve
 3. **Version selection** (`ci/version.py`): resolves next version and `publish` flag against the latest reachable stable release tag.
 4. **Dual pinned SDK acquisition** (`ci/Get-Sdk.ps1` on Windows, `ci/get_sdk_linux.py` on Ubuntu): verifies and extracts both DH 4 `DungeonHelper.msi` (`VoK.Sdk.dll` `4.2.1.0`) and DH 5 `vok.sdk.5.3.0.nupkg` (`VoK.Sdk.dll` `5.3.0.0`) from `ci/sdk-lock.json` without committing SDK binaries.
 5. **Debug & Release builds + output validation** (`ci/check_build_output.py`): validates DH 4 (`src/bin/{Debug,Release}/net8.0-windows`) and DH 5 (`src-dh5/bin/x64/{Debug,Release}/net10.0`) build outputs on both Windows and Linux (plus repeat Release build on Linux).
-6. **Ephemeral DH 5 Authenticode + Manifest signing** (`ci/sign_dh5.py`): decodes `DH_AUTHOR_KEY_B64` into an ephemeral temp directory (cleaned up in `finally:`), verifies SPKI fingerprint match against `ci/Healers Helper.entitlement`, Authenticode-signs `VoK.HealersHelper.dll` via Windows `signtool.exe` (ephemeral legacy-compatible PFX) or Linux `osslsigncode`, writes `Healers Helper.pem`, `plugin.metadata`, `.manifest`, and `.manifest.sig`, and produces `HealersHelper-<version>-dh5-plugin.zip`.
+6. **Ephemeral DH 5 Authenticode + Manifest signing** (`ci/sign_dh5.py`): decodes `DH_AUTHOR_KEY_B64` into an ephemeral temp directory (cleaned up in `finally:`), verifies SPKI fingerprint match against `ci/Healer.entitlement`, Authenticode-signs `VoK.HealersHelper.dll` via Windows `signtool.exe` (ephemeral legacy-compatible PFX) or Linux `osslsigncode`, writes `Healer.pem`, `plugin.metadata`, `.manifest`, and `.manifest.sig`, and produces `HealersHelper-<version>-dh5-plugin.zip`.
 7. **Dual smoke harnesses**:
    - **Windows DH 4 smoke (`tests/WindowsSmoke/WindowsSmoke.csproj`)**: loads `VoK.HealersHelper.dll` from `*-dh4-plugin.zip`, exercises `HealersHelperUi` (`380px` and `720px`), `SettingsDialog` (3 `UiTheme` combos, `FallbackDeathHpNumeric`, `IncludeTempHpCheckBox`, `ShowBannerHpBarCheckBox`, `RaidKeymapReadinessLabel`, 6 color pickers, 8 hotkeys, dirty-tracking), and native `BannerHudWindow` + `StatusHudWindow` rendering and `WS_EX_*` styles.
    - **Cross-platform DH 5 smoke (`tests/Dh5Smoke/Dh5Smoke.csproj`, Windows + Linux)**: inspects `*-dh5-plugin.zip` (`--require-signed` verifying DH 5 `IssuerKeys`, SPKI fingerprint, `.manifest(.sig)` bidirectional SHA-256, and Windows `WinVerifyTrust`), scans all bundle assemblies with `VerifyDh5SecurityConstraints` (no `UnverifiableCodeAttribute`, 0/15 forbidden P/Invokes incl. `GetProcAddress`, 0/7 forbidden `TypeReference`s, 0/5 forbidden `MemberReference`s), verifies 0 WinForms/`System.Media` refs and 0 unresolved PE tokens in an isolated `AssemblyLoadContext` against `VoK.Sdk 5.3.0.0`, and exercises async `TickAsync` (`UpdateProperties([0x10000E0Cu, 0x10001868u, 0x10008250u])` live `LifeState`, Soulstone, and `HitPoints_IncapacitatedBonus`), `Party.OnMemberConnectionChanged`, targetless `InvokeHotbar`, `/hh` commands (incl. `/hh deathhp`), all 3 `UiTheme` switches, and `Dispose()`.

@@ -190,9 +190,9 @@ Every clutch save updates your persisted healer profile and unlocks prestige tit
 
 1. Close DDO (DX10 or DX11 required; DH 4 and DH 5 cannot run simultaneously on the same DDO instance).
 2. In Dungeon Helper 5 Beta, open **Plugins -> Install from zip** and select `HealersHelper-X.Y.Z-dh5-plugin.zip`.
-3. Enable **Healers Helper** (`pluginId: e091bd1f-54b0-40a1-b2bf-a9572c64adb4`, signed with `community` entitlement + author Authenticode + `.manifest.sig`), then launch DDO.
+3. Enable **Healer** (`pluginId: e091bd1f-54b0-40a1-b2bf-a9572c64adb4`, signed with `community` entitlement + author Authenticode + `.manifest.sig`), then launch DDO.
 4. Once installed, Dungeon Helper 5 Beta automatically checks `UpdateSource` (`releases/latest/download/plugin.metadata`, verified with 128-char SHA-512 checksum) for future in-app updates.
-5. Open the **Healers Helper** window from the DH 5 in-game toolbar icon or configure directly in chat using `/hh` commands. Shared settings persist to `%LocalAppData%\DungeonHelperData\plugins\Healers Helper\healers-helper.json` and per-character profiles to `characters/<server>_<char>.json`.
+5. Open the **Healers Helper** window from the DH 5 in-game toolbar icon or configure directly in chat using `/hh` commands. Shared settings persist to `%LocalAppData%\DungeonHelperData\plugins\Healer\healers-helper.json` and per-character profiles to `characters/<server>_<char>.json`.
 
 ## Design & HCI rationale
 

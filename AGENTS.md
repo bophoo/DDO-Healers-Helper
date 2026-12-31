@@ -6,7 +6,7 @@ This file applies to the entire repository. Read the task-specific documents bel
 
 Build and maintain **DDO Healer's Helper** (`VoK.HealersHelper`, repo slug `DDO-Healers-Helper`) for Dungeons & Dragons Online (DDO) across both Dungeon Helper hosts:
 - **DH 4 (`src/`, `net8.0-windows`, `AnyCPU`)**: Out-of-process WinForms + click-through 32bpp DIB HUD (`Lossless Scaling` compatible) targeting pinned **VoK.Sdk 4.2.1.0**, plugin ID `9b6c8e42-3d19-4f7a-9c54-7e21d804a6b3`, plugin key `ddo-healers-helper`.
-- **DH 5 Beta (`src-dh5/`, `net10.0`, `x64`)**: In-process DX10/11 `ImGuiNET` plugin targeting pinned **VoK.Sdk 5.3.0.0**, `[PluginId("e091bd1f-54b0-40a1-b2bf-a9572c64adb4")]`, `[PluginName("Healers Helper")]`, `[AssemblyCompany("Warned")]`, `[PluginIcon("Icon.png")]` (36x36 embedded PNG).
+- **DH 5 Beta (`src-dh5/`, `net10.0`, `x64`)**: In-process DX10/11 `ImGuiNET` plugin targeting pinned **VoK.Sdk 5.3.0.0**, `[PluginId("e091bd1f-54b0-40a1-b2bf-a9572c64adb4")]`, `[PluginName("Healer")]`, `[AssemblyCompany("don")]`, `[PluginIcon("Icon.png")]` (36x36 embedded PNG).
 - **Shared Core (`src/*.cs` linked into `src-dh5/` and `tests/HealersHelper.Tests.csproj`)**: `Contracts.cs`, `UiThemePalette.cs`, `Settings.cs`, `OfflineSettingsEngineView.cs`, `HotkeyMatcher.cs`, `HealerStats.cs`, `PeopleSavedTracker.cs`, `TargetRestoreTracker.cs`, `HealerState.cs`, `BannerPresentation.cs`, and `StatusHudPresentation.cs` must stay 100% portable C# with zero WinForms/Win32 P/Invoke.
 
 Build with the .NET 10 SDK (`global.json`); do not merge `src/` and `src-dh5/` into one ZIP (archive layouts, TFMs, SDK contracts, and trust gates are mutually incompatible).

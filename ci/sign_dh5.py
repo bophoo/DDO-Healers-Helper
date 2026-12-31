@@ -11,10 +11,10 @@ import sys
 import tempfile
 import zipfile
 
-PLUGIN_NAME = 'Healers Helper'
+PLUGIN_NAME = 'Healer'
 PLUGIN_ID = 'e091bd1f-54b0-40a1-b2bf-a9572c64adb4'
 ASSEMBLY_BASE = 'VoK.HealersHelper'
-DEFAULT_PRODUCT_URL = 'https://github.com/Hagaygur/DDO-Healers-Helper'
+DEFAULT_PRODUCT_URL = 'https://github.com/bophoo/DDO-Healers-Helper'
 DEFAULT_UPDATE_SOURCE = f'{DEFAULT_PRODUCT_URL}/releases/latest/download/plugin.metadata'
 
 
@@ -169,7 +169,7 @@ def package_dh5(
 
         ent_data = json.loads(entitlement_path.read_text(encoding='utf-8'))
         if ent_data.get('pluginName') != PLUGIN_NAME or ent_data.get('pluginId', '').lower() != PLUGIN_ID:
-            raise RuntimeError('Entitlement metadata does not match Healers Helper.')
+            raise RuntimeError('Entitlement metadata does not match Healer.')
         expected_fp = ent_data['authorKeyFingerprint'].strip().upper()
         author_cn = ent_data.get('authorName', 'Warned').strip() or 'Warned'
 

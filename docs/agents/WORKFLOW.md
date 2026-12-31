@@ -12,7 +12,7 @@ Human counterpart: [Operations](../human/OPERATIONS.md). Detailed CI reference: 
 
 - `.github/workflows/build.yml`: parallel `linux` (with `msitools` + `osslsigncode` + `Dh5Smoke`) and `build` (Windows, `WindowsSmoke` + `Dh5Smoke`), plus gated `release` job.
 - `ci/sdk-lock.json` + `ci/Get-Sdk.ps1` + `ci/get_sdk_linux.py`: SHA-256 pinned DH 4 (`4.2.1.0` MSI) and DH 5 (`5.3.0.0` NuGet) SDK extraction.
-- `ci/Healers Helper.entitlement` + `ci/Healers Helper.entitlement.sig`: public DH 5 community entitlement pair (matching `pluginId: e091bd1f-54b0-40a1-b2bf-a9572c64adb4`).
+- `ci/Healer.entitlement` + `ci/Healer.entitlement.sig`: public DH 5 community entitlement pair (`DH-COMMUNITY-HEALER-20261231`, matching `pluginId: e091bd1f-54b0-40a1-b2bf-a9572c64adb4`).
 - `ci/sign_dh5.py`: ephemeral Authenticode + `.pem` + `.manifest(.sig)` + root-ZIP packager using `DH_AUTHOR_KEY_B64` / `DH_AUTHOR_KEY_FILE` / `--key-file` (Windows `signtool.exe` via legacy-compatible empty-password PFX; Linux `osslsigncode`; cleans temp dir in `finally:`; `--allow-unsigned` strictly for untrusted fork PRs).
 - `ci/PackagePlugin.targets` + `ci/check_build_output.py`: builds/validates DH 4 (`*-dh4-plugin.zip`) and DH 5 build directories.
 - `tests/ContractSnapshot.cs`: emits `dist/contracts.json` (`schema: 1`) after all C# assertions pass.

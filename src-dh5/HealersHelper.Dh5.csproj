@@ -7,10 +7,10 @@
     <AssemblyName>VoK.HealersHelper</AssemblyName>
     <RootNamespace>VoK.HealersHelper</RootNamespace>
     <Version>1.0.0</Version>
-    <AssemblyTitle>Healers Helper</AssemblyTitle>
-    <Product>Healers Helper</Product>
-    <Authors>Warned</Authors>
-    <Company>Warned</Company>
+    <AssemblyTitle>Healer</AssemblyTitle>
+    <Product>Healer</Product>
+    <Authors>don</Authors>
+    <Company>don</Company>
     <Description>DDO Healer's Helper for Dungeon Helper 5 Beta: 3-state life/death triage banner, Temp HP shields, targetless InvokeHotbar quick-heal/raise, and optional ImGui Raid HUD</Description>
     <Nullable>enable</Nullable>
     <LangVersion>13.0</LangVersion>

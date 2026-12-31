@@ -7,11 +7,11 @@ using VoK.Sdk.Ddo;
 namespace VoK.HealersHelper;
 
 [PluginId("e091bd1f-54b0-40a1-b2bf-a9572c64adb4")]
-[PluginName("Healers Helper")]
+[PluginName("Healer")]
 [PluginIcon("Icon.png")]
 public sealed class Dh5Plugin : IPlugin
 {
-    public const string UpdateSourceUrl = "https://github.com/Hagaygur/DDO-Healers-Helper/releases/latest/download/plugin.metadata";
+    public const string UpdateSourceUrl = "https://github.com/bophoo/DDO-Healers-Helper/releases/latest/download/plugin.metadata";
 
     private Dh5HealerEngine? _engine;
     private Dh5HealersHelperUi? _ui;

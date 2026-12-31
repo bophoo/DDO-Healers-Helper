@@ -20,8 +20,8 @@ using System.Threading.Tasks;
 internal static class Program
 {
     private const string ExpectedPluginId = "e091bd1f-54b0-40a1-b2bf-a9572c64adb4";
-    private const string ExpectedPluginName = "Healers Helper";
-    private const string ExpectedAuthor = "Warned";
+    private const string ExpectedPluginName = "Healer";
+    private const string ExpectedAuthor = "don";
     private const string ExpectedAssemblyName = "VoK.HealersHelper";
     private const string ExpectedUpdateSourceUrl = "https://github.com/Hagaygur/DDO-Healers-Helper/releases/latest/download/plugin.metadata";
     private const uint HitPointsCurrentPropertyId = 0x1000080Du;

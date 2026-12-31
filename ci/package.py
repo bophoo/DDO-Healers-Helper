@@ -11,7 +11,7 @@ import zipfile
 from sign_dh5 import find_openssl, resolve_key_bytes
 
 FORBIDDEN_SECRET_SUFFIXES = {'.key', '.pfx'}
-PRODUCT_INFO_URL = 'https://github.com/Hagaygur/DDO-Healers-Helper'
+PRODUCT_INFO_URL = 'https://github.com/bophoo/DDO-Healers-Helper'
 UPDATE_SOURCE_URL = f'{PRODUCT_INFO_URL}/releases/latest/download/plugin.metadata'
 SOURCE_DIRECTORIES = ('src', 'src-dh5', 'tests', 'ci', '.github', '.vscode', 'docs')
 SOURCE_ROOT_FILES = (
@@ -20,11 +20,11 @@ SOURCE_ROOT_FILES = (
     '.vsconfig', '.editorconfig', '.gitattributes',
 )
 DH5_SIGNED_ENTRIES = sorted([
-    'Healers Helper.entitlement',
-    'Healers Helper.entitlement.sig',
-    'Healers Helper.manifest',
-    'Healers Helper.manifest.sig',
-    'Healers Helper.pem',
+    'Healer.entitlement',
+    'Healer.entitlement.sig',
+    'Healer.manifest',
+    'Healer.manifest.sig',
+    'Healer.pem',
     'VoK.HealersHelper.deps.json',
     'VoK.HealersHelper.dll',
     'plugin.metadata',
@@ -72,7 +72,7 @@ def validate_dh5_zip(dh5_zip, version, require_signed):
         else:
             assert sorted(names) in (DH5_SIGNED_ENTRIES, DH5_UNSIGNED_ENTRIES), f'Unexpected DH 5 ZIP entries: {sorted(names)}'
         metadata = json.loads(archive.read('plugin.metadata').decode('utf-8-sig'))
-        assert metadata['PluginName'] == 'Healers Helper'
+        assert metadata['PluginName'] == 'Healer'
         assert metadata.get('UpdateSource') == UPDATE_SOURCE_URL, (
             f"DH 5 plugin.metadata UpdateSource mismatch: {metadata.get('UpdateSource')!r}"
         )
@@ -108,7 +108,7 @@ def write_update_metadata(dh5_plugin, version, output_path=Path('dist/plugin.met
     output_path = Path(output_path)
     checksum = hashlib.sha512(dh5_plugin.read_bytes()).hexdigest().upper()
     payload = {
-        'PluginName': 'Healers Helper',
+        'PluginName': 'Healer',
         'ProductInfoUrl': PRODUCT_INFO_URL,
         'UpdateSource': UPDATE_SOURCE_URL,
         'CurrentVersion': f'{version}.0',

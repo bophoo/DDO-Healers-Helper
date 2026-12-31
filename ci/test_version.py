@@ -349,7 +349,7 @@ class CodeReleaseTests(unittest.TestCase):
             self.assertEqual(returned, out_path)
             data = json.loads(out_path.read_text(encoding='utf-8'))
 
-            self.assertEqual(data['PluginName'], 'Healers Helper')
+            self.assertEqual(data['PluginName'], 'Healer')
             self.assertEqual(data['ProductInfoUrl'], PRODUCT_INFO_URL)
             self.assertEqual(data['UpdateSource'], UPDATE_SOURCE_URL)
             self.assertEqual(data['CurrentVersion'], '1.6.1.0')
@@ -360,7 +360,7 @@ class CodeReleaseTests(unittest.TestCase):
             self.assertEqual(entry['Version'], '1.6.1.0')
             self.assertEqual(
                 entry['Url'],
-                'https://github.com/Hagaygur/DDO-Healers-Helper/releases/download/v1.6.1/HealersHelper-1.6.1-dh5-plugin.zip',
+                'https://github.com/bophoo/DDO-Healers-Helper/releases/download/v1.6.1/HealersHelper-1.6.1-dh5-plugin.zip',
             )
             self.assertEqual(entry['Checksum'], expected_sha512)
             self.assertEqual(len(entry['Checksum']), 128)

@@ -1,0 +1,11 @@
+{
+  "serial": "DH-COMMUNITY-HEALER-20261231",
+  "pluginId": "e091bd1f-54b0-40a1-b2bf-a9572c64adb4",
+  "pluginName": "Healer",
+  "authorId": "auth_197d646c",
+  "authorName": "don",
+  "authorKeyFingerprint": "8F8C9FDEA3E6370F212E324151A10A36A094E31FBACBC04256E9EE58058D6A2E",
+  "tier": "community",
+  "notBefore": "2026-12-31T00:00:00Z",
+  "notAfter": "2027-12-31T00:00:00Z"
+}

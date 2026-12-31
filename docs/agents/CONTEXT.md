@@ -16,7 +16,7 @@ Maintain a dual-target **DDO Healer's Helper** plugin across **DH 4 (`VoK.Sdk 4.
   - `IEntityExtensions.LifeState()` reads `0x10000E0C` from `InstanceProperties`, which only hydrates on initial fetch unless `await entity.UpdateProperties([...])` is awaited in `CollectWorldSnapshotAsync()`; likewise the host's `IEntity.HitPoints_Current`/`Max`/`Temp` prefer cached `InstanceProperties` (`0x1000080D`, `0x1000080E`, `0x10000E48`) over fresh `IPartyMember` values, so those HP IDs must be hydrated every scan or healed allies stay latched at their old low HP (batched 2-wave 1–2 frame scan hydrating `Death_LifeState`, `Death_SoulStoneID`, `HitPoints_IncapacitatedBonus`, positive/negative/repair healing vulnerabilities, and `Death_IsResurrectWarded` together).
   - `eventProvider.Party` (`OnMemberConnectionChanged`, `OnMemberJoined`, `OnMemberLeft`, `OnDisbanded`) replaces removed `IPartyMember.Connected`.
   - `InvokeHotbar(uint bar, uint slot, ulong? targetId)` and optional `InvokeAction(uint spellDid, ulong? targetId)` cast directly onto `targetId` without altering hard-target selection or mouselook.
-  - `PluginTrustGate` requires Authenticode-signed DLL + `<PluginName>.pem` + `<PluginName>.entitlement(.sig)` + `<PluginName>.manifest(.sig)` at archive root (`PluginName = "Healers Helper"`, `PluginId = e091bd1f-54b0-40a1-b2bf-a9572c64adb4`, `Author = "Warned"`).
+  - `PluginTrustGate` requires Authenticode-signed DLL + `<PluginName>.pem` + `<PluginName>.entitlement(.sig)` + `<PluginName>.manifest(.sig)` at archive root (`PluginName = "Healer"`, `PluginId = e091bd1f-54b0-40a1-b2bf-a9572c64adb4`, `Author = "don"`).
 
 ## Evidence ledger
 
