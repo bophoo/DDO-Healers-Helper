@@ -19,7 +19,7 @@ using System.Threading.Tasks;
 
 internal static class Program
 {
-    private const string ExpectedPluginId = "54b48548-05ff-48cf-bce1-c6270e3d4a3f";
+    private const string ExpectedPluginId = "e091bd1f-54b0-40a1-b2bf-a9572c64adb4";
     private const string ExpectedPluginName = "Healers Helper";
     private const string ExpectedAuthor = "Warned";
     private const string ExpectedAssemblyName = "VoK.HealersHelper";

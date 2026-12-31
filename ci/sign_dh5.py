@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 PLUGIN_NAME = 'Healers Helper'
-PLUGIN_ID = '54b48548-05ff-48cf-bce1-c6270e3d4a3f'
+PLUGIN_ID = 'e091bd1f-54b0-40a1-b2bf-a9572c64adb4'
 ASSEMBLY_BASE = 'VoK.HealersHelper'
 DEFAULT_PRODUCT_URL = 'https://github.com/Hagaygur/DDO-Healers-Helper'
 DEFAULT_UPDATE_SOURCE = f'{DEFAULT_PRODUCT_URL}/releases/latest/download/plugin.metadata'

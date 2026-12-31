@@ -6,7 +6,7 @@ using VoK.Sdk.Ddo;
 
 namespace VoK.HealersHelper;
 
-[PluginId("54b48548-05ff-48cf-bce1-c6270e3d4a3f")]
+[PluginId("e091bd1f-54b0-40a1-b2bf-a9572c64adb4")]
 [PluginName("Healers Helper")]
 [PluginIcon("Icon.png")]
 public sealed class Dh5Plugin : IPlugin
