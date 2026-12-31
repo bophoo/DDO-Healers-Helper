@@ -23,7 +23,7 @@ internal static class Program
     private const string ExpectedPluginName = "Healer";
     private const string ExpectedAuthor = "don";
     private const string ExpectedAssemblyName = "VoK.HealersHelper";
-    private const string ExpectedUpdateSourceUrl = "https://github.com/Hagaygur/DDO-Healers-Helper/releases/latest/download/plugin.metadata";
+    private const string ExpectedUpdateSourceUrl = "https://github.com/bophoo/DDO-Healers-Helper/releases/latest/download/plugin.metadata";
     private const uint HitPointsCurrentPropertyId = 0x1000080Du;
     private const uint HitPointsMaxPropertyId = 0x1000080Eu;
     private const uint HitPointsTempPropertyId = 0x10000E48u;
