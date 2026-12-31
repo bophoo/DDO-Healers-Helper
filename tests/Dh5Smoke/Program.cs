@@ -24,6 +24,9 @@ internal static class Program
     private const string ExpectedAuthor = "Warned";
     private const string ExpectedAssemblyName = "VoK.HealersHelper";
     private const string ExpectedUpdateSourceUrl = "https://github.com/Hagaygur/DDO-Healers-Helper/releases/latest/download/plugin.metadata";
+    private const uint HitPointsCurrentPropertyId = 0x1000080Du;
+    private const uint HitPointsMaxPropertyId = 0x1000080Eu;
+    private const uint HitPointsTempPropertyId = 0x10000E48u;
     private const uint LifeStatePropertyId = 0x10000E0Cu;
     private const uint SoulStonePropertyId = 0x10001868u;
     private const uint IncapacitatedBonusPropertyId = 0x10008250u;
@@ -805,6 +808,26 @@ internal static class Program
                 throw new Exception($"Expected targetless InvokeHotbar(1, 3, {mock.Tank.Id}) with 0 SelectObject calls");
             }
             Console.WriteLine("PASS Targetless InvokeHotbar Quick-Heal (zero target loss)");
+
+            // Scenario C2: Healed ally must clear the LowHp alert on the very next scan.
+            // Host IEntity.HitPoints_Current prefers cached InstanceProperties[0x1000080D] over live
+            // IPartyMember.HitPoints, so omitting HP property IDs from UpdateProperties latches stale low HP.
+            mock.ResetHydrationCounters();
+            object lowView = viewMethod.Invoke(engine, null)!;
+            string lowSeverity = lowView.GetType().GetProperty("Severity")!.GetValue(lowView)!.ToString()!;
+            if (lowSeverity != "LowHp")
+                throw new Exception($"Expected LowHp alert for Tank at 60/200 HP before healing, got Severity={lowSeverity}");
+            mock.Tank.HitPoints = 200; // live IPartyMember HP is immediately fresh after the heal
+            await (Task)tickOnce.Invoke(engine, null)!;
+            object healedView = viewMethod.Invoke(engine, null)!;
+            string healedSeverity = healedView.GetType().GetProperty("Severity")!.GetValue(healedView)!.ToString()!;
+            bool healedHasAlert = healedView.GetType().GetProperty("AlertPlayerId")!.GetValue(healedView) is not null;
+            if (mock.HitPointsHydrationCount < 2 || mock.Tank.CachedHitPoints != 200
+                || healedSeverity is "LowHp" or "CriticalDown" || healedHasAlert)
+            {
+                throw new Exception($"Expected 0x1000080D hydration and cleared LowHp alert after heal, got hydrate={mock.HitPointsHydrationCount}, cachedHp={mock.Tank.CachedHitPoints}, severity={healedSeverity}, alert={healedHasAlert}");
+            }
+            Console.WriteLine("PASS Live HP hydration (0x1000080D/0x1000080E/0x10000E48) clears LowHp alert after ally is healed");
 
             // Scenario D: /hh commands (hp, deathhp 350/off/-450, range, theme cannith/feywild, raid, mute, score, status) + debounced per-char JSON persistence
             await mock.InvokeChatCommandAsync("hh", "hp 65");
@@ -2674,6 +2697,12 @@ internal static class Program
         public int HitPoints { get; set; }
         public int MaxHitPoints { get; set; }
         public int TempHitPoints { get; set; }
+        // Host IEntity caches InstanceProperties HP values until UpdateProperties hydrates them,
+        // so IPartyMember.HitPoints can be fresh while IEntity.HitPoints_Current stays stale.
+        public int CachedHitPoints { get; set; }
+        public int CachedMaxHitPoints { get; set; }
+        public int CachedTempHitPoints { get; set; }
+        public bool HydratedHitPoints { get; set; }
         public int SpellPoints { get; set; }
         public int MaxSpellPoints { get; set; }
         public bool IsDeleted { get; set; }
@@ -2730,6 +2759,7 @@ internal static class Program
         public MockActor Tank { get; }
         public MockActor Wizard { get; }
 
+        public int HitPointsHydrationCount;
         public int LifeStateHydrationCount;
         public int SoulStoneHydrationCount;
         public int IncapBonusHydrationCount;
@@ -3307,6 +3337,7 @@ internal static class Program
 
         public void ResetHydrationCounters()
         {
+            HitPointsHydrationCount = 0;
             LifeStateHydrationCount = 0;
             SoulStoneHydrationCount = 0;
             IncapBonusHydrationCount = 0;
@@ -3434,6 +3465,14 @@ internal static class Program
 
         private object CreateEntityProxy(MockActor actor)
         {
+            if (!actor.HydratedHitPoints)
+            {
+                actor.CachedHitPoints = actor.HitPoints;
+                actor.CachedMaxHitPoints = actor.MaxHitPoints;
+                actor.CachedTempHitPoints = actor.TempHitPoints;
+                actor.HydratedHitPoints = true;
+            }
+
             Type propCollType = Sdk.GetType("VoK.Sdk.Properties.IPropertyCollection")!;
             Type enumPropType = Sdk.GetType("VoK.Sdk.Properties.IEnumProperty")!;
             Type int32PropType = Sdk.GetType("VoK.Sdk.Properties.IInt32Property")!;
@@ -3632,9 +3671,9 @@ internal static class Program
                 "get_InstanceId" => actor.Id,
                 "get_Name" => actor.Name,
                 "get_IsDeleted" => actor.IsDeleted,
-                "get_HitPoints_Current" => (int?)actor.HitPoints,
-                "get_HitPoints_Max" => (int?)actor.MaxHitPoints,
-                "get_HitPoints_Temp" => (int?)actor.TempHitPoints,
+                "get_HitPoints_Current" => (int?)actor.CachedHitPoints,
+                "get_HitPoints_Max" => (int?)actor.CachedMaxHitPoints,
+                "get_HitPoints_Temp" => (int?)actor.CachedTempHitPoints,
                 "get_SpellPoints_Current" => (int?)actor.SpellPoints,
                 "get_SpellPoints_Max" => (int?)actor.MaxSpellPoints,
                 "get_Location" => actor.Position.HasValue ? CreateLocationProxy(actor) : null,
@@ -3666,6 +3705,18 @@ internal static class Program
                 if (actorId == Self.Id)
                     SelfUpdatePropertiesCalls.Add(idArr);
                 var set = idArr.ToHashSet();
+                if (_actorsById.TryGetValue(actorId, out MockActor? hydratedActor))
+                {
+                    if (set.Contains(HitPointsCurrentPropertyId))
+                    {
+                        Interlocked.Increment(ref HitPointsHydrationCount);
+                        hydratedActor.CachedHitPoints = hydratedActor.HitPoints;
+                    }
+                    if (set.Contains(HitPointsMaxPropertyId))
+                        hydratedActor.CachedMaxHitPoints = hydratedActor.MaxHitPoints;
+                    if (set.Contains(HitPointsTempPropertyId))
+                        hydratedActor.CachedTempHitPoints = hydratedActor.TempHitPoints;
+                }
                 if (set.Contains(LifeStatePropertyId)) Interlocked.Increment(ref LifeStateHydrationCount);
                 if (set.Contains(SoulStonePropertyId)) Interlocked.Increment(ref SoulStoneHydrationCount);
                 if (set.Contains(IncapacitatedBonusPropertyId)) Interlocked.Increment(ref IncapBonusHydrationCount);

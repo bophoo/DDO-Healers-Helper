@@ -20,14 +20,19 @@ using VoK.Sdk.Properties;
 namespace VoK.HealersHelper;
 
 // Async, non-blocking DH 5 Beta engine (net10.0, x64, zero WinForms/System.Media).
-// Awaits frame-marshaled SDK calls in a batched 2-wave scan outside lock(_gate), hydrates all 7
-// entity properties live (LifeState, SoulStoneID, IncapBonus, Positive/Negative/Repair multipliers,
-// Death_IsResurrectWarded), publishes lock-free volatile snapshots for the ImGui render thread,
+// Awaits frame-marshaled SDK calls in a batched 2-wave scan outside lock(_gate), hydrates all
+// live entity properties (HitPoints_Current/Max/Temp, LifeState, SoulStoneID, IncapBonus,
+// Positive/Negative/Repair multipliers, HealingAmplification*, CreatureGenus,
+// Negative_NoReduction, Death_IsResurrectWarded), publishes lock-free volatile snapshots for
+// the ImGui render thread,
 // debounces disk writes off-thread (250 ms) with per-character profiles, tracks party connection
 // state via eventProvider.Party, supports range/ward/heal-block/lockout-aware targetless
 // InvokeHotbar & InvokeAction quick-heal/quick-raise, and handles /hh chat commands.
 internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
 {
+    internal const uint HitPointsCurrentPropertyId = 0x1000080Du;
+    internal const uint HitPointsMaxPropertyId = 0x1000080Eu;
+    internal const uint HitPointsTempPropertyId = 0x10000E48u;
     internal const uint LifeStatePropertyId = LifeStatusEvaluator.DeathLifeStatePropertyId;
     internal const uint SoulStonePropertyId = LifeStatusEvaluator.DeathSoulStoneIdPropertyId;
     internal const uint IncapacitatedBonusPropertyId = LifeStatusEvaluator.HitPointsIncapacitatedBonusPropertyId;
@@ -41,8 +46,14 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
     internal const uint NegativeNoReductionPropertyId = LifeStatusEvaluator.NegativeNoReductionPropertyId;
     internal const uint DeathIsResurrectWardedPropertyId = LifeStatusEvaluator.DeathIsResurrectWardedPropertyId;
 
+    // HitPoints_Current/Max/Temp must be refreshed every scan: the host's IEntity getters prefer
+    // cached InstanceProperties values over IPartyMember.HitPoints when those properties exist,
+    // so omitting them leaves stale low-HP values latched after an ally is healed.
     private static readonly uint[] HydratedEntityProps =
     [
+        HitPointsCurrentPropertyId,
+        HitPointsMaxPropertyId,
+        HitPointsTempPropertyId,
         LifeStatePropertyId,
         SoulStonePropertyId,
         IncapacitatedBonusPropertyId,
@@ -5061,7 +5072,7 @@ internal sealed class Dh5HealerEngine : IHealerEngineView, IDisposable
             }
         }
 
-        // Wave 2: gather all distinct non-null !IsDeleted entities and hydrate all 7 properties concurrently!
+        // Wave 2: gather all distinct non-null !IsDeleted entities and hydrate all live properties concurrently!
         // For selfEntity only, also include distinct cooldown timer, charge, & metamagic acquisition property IDs.
         uint[] selfProps = CollectSelfQuickCastHydrationPropIds(settings, out uint[] timerPropIds, out uint[] chargePropIds, out bool hydrateMetamagics);
 
